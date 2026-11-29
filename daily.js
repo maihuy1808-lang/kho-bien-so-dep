@@ -6,5 +6,6 @@
    Giá lấy tự động từ data.js (đổi giá ở /admin là bài cũ cũng đúng giá).
    ========================================================= */
 var DAILY = [
+  { d: "2026-11-29", bien: "35A-968.69", mo: "Chủ nhật an nhàn, mời anh chị ngắm một chiếc biển gánh thật cân!", ten: "Cửu lộc trường cửu", noi: "Đuôi 968.69 có 96 và 69 soi gương hai đầu, số 8 đứng giữa, dân chơi gọi là biển gánh, 6 nút, hợp mệnh Kim. Hàm ý mong sự bền vững lâu dài, làm ăn thuận lợi, lộc đến đều đặn.", tho: "Chín sáu, sáu chín, tám giữa vững vàng / Lộc về đều đặn, mọi việc an khang" },
   { d: "2026-11-28", bien: "35B-268.86", mo: "Cuối tuần thong thả – ngắm biển đẹp đón lộc!", ten: "Phát lộc song hành", noi: "Đuôi 268.86 có 68 và 86 soi gương nhau, đọc là \"lộc phát – phát lộc\", tổng 8 nút, hợp mệnh Thủy. Ý nghĩa mong cho công việc hanh thông, tài lộc bền lâu.", tho: "Sáu tám đi trước, tám sáu theo sau / Lộc phát song hành, bền vững dài lâu" }
 ];
