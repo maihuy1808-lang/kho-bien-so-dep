@@ -10,7 +10,7 @@
 (function (root) {
   "use strict";
   var BASE = "https://maixuanhuy.id.vn";
-  var CSS_V = "seo-1128b";
+  var CSS_V = "seo-1201";
 
   /* ---- Nhận diện loại biển (giống app.js) ---- */
   var HANH = ["Thổ", "Thủy", "Hỏa", "Mộc", "Kim", "Thổ", "Thủy", "Hỏa", "Mộc", "Kim"];
@@ -261,7 +261,9 @@
       '<a class="btn sm-hide" href="/#kho">Xem toàn bộ kho biển →</a></div>\n' +
       '<nav><div class="w nv"><a class="nvl" href="/">Trang chủ</a><a class="nvl" href="/bien-so-dep-ninh-binh/">Biển số đẹp Ninh Bình</a><a class="nvl" href="/bien-o-to/">Ô tô</a><a class="nvl" href="/bien-xe-may/">Xe máy</a><a class="nvl" href="/dau-gia-bien-so-ninh-binh/">Đấu giá hộ</a></div></nav></header>\n' +
       '<main class="w seo-main">\n' + o.body + "\n</main>\n" +
-      '<footer><div class="w"><b>KHO BIỂN SỐ ĐẸP NINH BÌNH – MR. MAI XUÂN HUY</b>' +
+      '<footer><div class="w">' +
+      '<a class="zqr" href="https://zalo.me/' + esc(zalo) + '" target="_blank" rel="noopener"><img src="/zalo-qr.png" width="104" height="104" alt="Mã QR Zalo Mr. Mai Xuân Huy" loading="lazy"><span><b>Quét mã kết bạn Zalo</b>Mở Zalo → Quét QR để nhắn tin trực tiếp với Mr. Xuân Huy</span></a>' +
+      '<b>KHO BIỂN SỐ ĐẸP NINH BÌNH – MR. MAI XUÂN HUY</b>' +
       "<p>Chuyên nghiệp – Nhiệt tình – Trung thực · Ninh Bình · Hotline/Zalo: " + esc(hotFmt(S)) + "</p>" +
       '<p><a href="' + esc(S.facebook || "#") + '" target="_blank" rel="noopener" style="text-decoration:underline">Facebook</a> · <a href="' + esc(S.tiktok || "#") + '" target="_blank" rel="noopener" style="text-decoration:underline">TikTok @mrxuanhuy</a> · maixuanhuy.id.vn</p>' +
       '<p class="dis">Website thương mại tư nhân, cung cấp thông tin và kết nối nhu cầu liên quan đến biển số xe theo quy định pháp luật Việt Nam. Không phải cơ quan nhà nước, không đại diện Bộ Công an hay cơ quan đăng ký xe, không thực hiện cấp hoặc phát hành biển số. Thông tin phong thủy mang tính tham khảo. Tình trạng biển có thể thay đổi, vui lòng liên hệ để xác nhận.</p></div></footer>\n' +

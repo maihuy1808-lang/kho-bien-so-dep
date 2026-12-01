@@ -289,3 +289,11 @@ a.pc{color:inherit;text-decoration:none}
 .hn-r .shr-bar{margin-top:14px}
 .shr-toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(92vw,520px);background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:70;text-align:center}
 .shr-toast.on{opacity:1}
+
+/* Mã QR Zalo (chân trang + khung tư vấn) */
+.zqr{display:flex;align-items:center;gap:14px;max-width:440px;margin:0 0 16px;padding:10px;border-radius:12px;background:rgba(255,255,255,.08);color:inherit;text-decoration:none}
+.zqr img{flex:none;width:104px;height:104px;background:#fff;border-radius:8px;padding:5px}
+.zqr span{font-size:13.5px;line-height:1.45}
+.zqr b{display:block;font-size:15px;margin-bottom:3px}
+.zqr-lt{margin:16px 0 0;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.zqr-lt img{border:1px solid #e3e7ef}
