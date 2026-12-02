@@ -248,8 +248,8 @@
       '<meta property="og:type" content="' + (o.ogType || "website") + '">\n' +
       '<meta property="og:site_name" content="Mr. Mai Xuân Huy">\n' +
       '<meta property="og:url" content="' + BASE + o.path + '">\n' +
-      '<meta property="og:title" content="' + esc(o.title) + '">\n' +
-      '<meta property="og:description" content="' + esc(o.desc) + '">\n' +
+      '<meta property="og:title" content="' + esc(o.ogTitle || o.title) + '">\n' +
+      '<meta property="og:description" content="' + esc(o.ogDesc || o.desc) + '">\n' +
       '<meta property="og:image" content="' + BASE + (o.ogImage || "/og-mr-xuan-huy-2.jpg") + '">\n' +
       '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n' +
       '<meta property="og:locale" content="vi_VN">\n<meta name="twitter:card" content="summary_large_image">\n' +
@@ -317,6 +317,59 @@
       '<text x="600" y="' + (pY + 140) + '" text-anchor="middle" font-family="' + F + '" font-size="26" fill="#c9d3e6">' + esc(chip) + "</text>" +
       '<rect x="14" y="566" width="1172" height="50" fill="#b8860b"/>' +
       '<text x="600" y="600" text-anchor="middle" font-family="' + F + '" font-weight="700" font-size="28" fill="#12233f">Mr. MAI XUÂN HUY · Hotline/Zalo ' + esc(hotFmt(SITE)) + " · maixuanhuy.id.vn</text>" +
+      "</svg>";
+  }
+  /* ---- Ảnh chia sẻ bài "Biển đẹp hôm nay": mỗi ngày 1 mẫu (5 mẫu luân phiên theo ngày) để khách tò mò.
+     Không ghi giá (khách nhắn Zalo để hỏi). Ô tô vẽ đuôi xe gắn biển; xe máy vẽ biển 2 dòng. ---- */
+  var OG_THEMES = [
+    { ten: "Vàng kem", bg: ["#fff8e6", "#f6e2b3"], khung: "#c9972b", dau: "#a5741a", so: "#a8141c", tieu: "#12233f", tho: "#6b4a12", xe: "#c8102e", nut: ["#12233f", "#fff"], chan: "#12233f", phai: false },
+    { ten: "Đêm sang trọng", bg: ["#1b3460", "#0b1730"], khung: "#b8860b", dau: "#e0b341", so: "#ffd76a", tieu: "#ffffff", tho: "#c9d3e6", xe: "#e9eef5", nut: ["#e0b341", "#12233f"], chan: "#e0b341", phai: true },
+    { ten: "Đỏ may mắn", bg: ["#b3141c", "#6e0a0f"], khung: "#f3c55a", dau: "#ffe3a0", so: "#ffd76a", tieu: "#ffffff", tho: "#ffe9c4", xe: "#202020", nut: ["#ffd76a", "#6e0a0f"], chan: "#ffe3a0", phai: false },
+    { ten: "Ngọc bích", bg: ["#0f5a4a", "#073229"], khung: "#d9b45a", dau: "#f0d58a", so: "#ffffff", tieu: "#f0d58a", tho: "#cfe8df", xe: "#f3f3f3", nut: ["#f0d58a", "#073229"], chan: "#f0d58a", phai: true },
+    { ten: "Trắng tinh tế", bg: ["#ffffff", "#e9eef6"], khung: "#12233f", dau: "#b8860b", so: "#12233f", tieu: "#a8141c", tho: "#4a5568", xe: "#2b5aa8", nut: ["#a8141c", "#fff"], chan: "#12233f", phai: false }
+  ];
+  function ogDailySvg(p, it, ten, SITE, themeIdx) {
+    var F = "Roboto, 'DejaVu Sans', Arial, sans-serif";
+    var xm = it && it.v === "xemay";
+    var n = Math.floor(Date.parse(p.d + "T00:00:00Z") / 864e5);
+    var ti = (themeIdx != null ? themeIdx : n) % OG_THEMES.length, T = OG_THEMES[ti], gid = "nen" + ti;
+    var tho = p.tho ? p.tho.split(" / ") : [];
+    var tSize = ten.length > 22 ? 44 : 54;
+    var R = T.phai ? 380 : 830;          // tâm cột chữ
+    var X = T.phai ? 650 : 70;           // vị trí hình xe
+    var thoSvg = tho.slice(0, 2).map(function (l, i) {
+      return '<text x="' + R + '" y="' + (338 + i * 42) + '" text-anchor="middle" font-family="' + F + '" font-style="italic" font-size="29" fill="' + T.tho + '">' + esc(l) + "</text>";
+    }).join("");
+    var hinh = xm
+      ? '<g transform="translate(' + (X + 80) + ',150)">' +
+        '<ellipse cx="160" cy="300" rx="170" ry="14" fill="#000" opacity=".15"/>' +
+        '<rect x="0" y="20" width="320" height="250" rx="26" fill="#fff" stroke="#111" stroke-width="9"/>' +
+        '<text x="160" y="125" text-anchor="middle" font-family="' + F + '" font-weight="700" font-size="88" fill="#111">' + esc(it.pre.slice(0, 2) + "-" + it.pre.slice(2)) + "</text>" +
+        '<text x="160" y="235" text-anchor="middle" font-family="' + F + '" font-weight="700" font-size="92" fill="#111" textLength="270" lengthAdjust="spacingAndGlyphs">' + esc(it.tail) + "</text></g>"
+      : '<g transform="translate(' + X + ',150)">' +
+        '<ellipse cx="240" cy="352" rx="230" ry="16" fill="#000" opacity=".18"/>' +
+        '<path d="M95 40 Q110 8 150 6 L330 6 Q370 8 385 40 L420 130 L60 130 Z" fill="' + T.xe + '"/>' +
+        '<path d="M95 40 Q110 8 150 6 L330 6 Q370 8 385 40 L420 130 L60 130 Z" fill="#000" opacity=".28"/>' +
+        '<path d="M118 48 Q128 26 156 24 L324 24 Q352 26 362 48 L388 118 L92 118 Z" fill="#9cc0e4"/>' +
+        '<rect x="20" y="122" width="440" height="170" rx="42" fill="' + T.xe + '" stroke="#000" stroke-opacity=".15" stroke-width="2"/>' +
+        '<rect x="20" y="150" width="440" height="10" fill="#000" opacity=".15"/>' +
+        '<rect x="34" y="168" width="96" height="40" rx="12" fill="#ff4d3d"/><rect x="350" y="168" width="96" height="40" rx="12" fill="#ff4d3d"/>' +
+        '<rect x="30" y="286" width="70" height="66" rx="14" fill="#111"/><rect x="380" y="286" width="70" height="66" rx="14" fill="#111"/>' +
+        '<rect x="120" y="222" width="240" height="56" rx="8" fill="#fff" stroke="#111" stroke-width="4"/>' +
+        '<text x="240" y="262" text-anchor="middle" font-family="' + F + '" font-weight="700" font-size="38" fill="#111" textLength="212" lengthAdjust="spacingAndGlyphs">' + esc(p.bien) + "</text></g>";
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">' +
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + T.bg[0] + '"/><stop offset="1" stop-color="' + T.bg[1] + '"/></linearGradient></defs>' +
+      '<rect width="1200" height="630" fill="url(#' + gid + ')"/>' +
+      '<rect x="22" y="22" width="1156" height="586" rx="26" fill="none" stroke="' + T.khung + '" stroke-width="3"/>' +
+      '<rect x="34" y="34" width="1132" height="562" rx="20" fill="none" stroke="' + T.khung + '" stroke-width="1.2" stroke-dasharray="6 6" opacity=".7"/>' +
+      '<text x="600" y="92" text-anchor="middle" font-family="' + F + '" font-weight="700" font-size="30" letter-spacing="4" fill="' + T.dau + '">✦ BIỂN ĐẸP HÔM NAY · ' + esc(fmtDate(p.d)) + " ✦</text>" +
+      hinh +
+      '<text x="' + R + '" y="200" text-anchor="middle" font-family="' + F + '" font-weight="700" font-size="76" fill="' + T.so + '" textLength="' + Math.min(500, p.bien.length * 46) + '" lengthAdjust="spacingAndGlyphs">' + esc(p.bien) + "</text>" +
+      '<text x="' + R + '" y="276" text-anchor="middle" font-family="' + F + '" font-weight="700" font-size="' + tSize + '" fill="' + T.tieu + '">' + esc(ten || (it && it.tags[0]) || "Biển số đẹp") + "</text>" +
+      thoSvg +
+      '<rect x="' + (R - 190) + '" y="440" width="380" height="58" rx="29" fill="' + T.nut[0] + '"/>' +
+      '<text x="' + R + '" y="478" text-anchor="middle" font-family="' + F + '" font-weight="700" font-size="26" fill="' + T.nut[1] + '">Nhắn Zalo để hỏi giá &amp; xem xe</text>' +
+      '<text x="600" y="578" text-anchor="middle" font-family="' + F + '" font-weight="700" font-size="26" fill="' + T.chan + '">Mr. Mai Xuân Huy · Zalo ' + esc(hotFmt(SITE)) + " · maixuanhuy.id.vn</text>" +
       "</svg>";
   }
   function card(it) {
@@ -504,11 +557,10 @@
         var ten = p.ten || (it && it.mean ? it.mean.title : "");
         var h1 = "Biển đẹp hôm nay " + fmtDate(p.d) + ": " + p.bien + (ten ? " – " + ten : "");
         var newer = DAILY[i - 1], older = DAILY[i + 1];
-        var shareTxt = (p.mo ? p.mo + "\n\n" : "") + "🚗 " + p.bien + (ten ? " – " + ten : "") + "\n" + (p.noi ? p.noi + "\n" : "") +
+        // Nội dung chép sẵn để chia sẻ Facebook: KHÔNG giá, KHÔNG chữ mua/bán, KHÔNG hashtag biển số (tránh bị quét "tài liệu bị cấm")
+        var shareTxt = (p.mo ? p.mo + "\n\n" : "") + "✨ " + p.bien + (ten ? " – " + ten : "") + "\n" + (p.noi ? p.noi + "\n" : "") +
           (p.tho ? "\n" + p.tho.split(" / ").join("\n") + "\n" : "") +
-          (it && it.price && it.st !== "ban" ? "\n💰 Giá: " + money(it.price) + (it.old > it.price ? " (giảm từ " + money(it.old) + ")" : "") : "") +
-          (it && it.st === "trung" ? "\n📌 Xe gắn biển trúng đấu giá, hỗ trợ chuyển nhượng đúng quy định" : "") +
-          "\n\n👉 Xem chi tiết: " + BASE + path + "\n📞 Hotline/Zalo Mr. Mai Xuân Huy " + hotFmt(SITE) + "\n\n#biensodep #biensoninhbinh #" + p.bien.slice(0, 3);
+          "\n👉 Xem ý nghĩa đầy đủ: " + BASE + path + "\n💬 Zalo Mr. Mai Xuân Huy " + hotFmt(SITE);
         var body = cr.html + '<h1 class="seo-h1">' + esc(h1) + "</h1>" +
           (p.mo ? '<p class="seo-intro">' + esc(p.mo) + "</p>" : "") +
           '<div class="seo-plate"><div class="seo-plate-l">' + (it ? plateHtml(it, true) : '<div class="pl big">' + esc(p.bien) + "</div>") + '</div><div class="seo-plate-r">' +
@@ -529,8 +581,9 @@
         var art = { "@context": "https://schema.org", "@type": "BlogPosting", headline: h1, datePublished: p.d, dateModified: p.d,
           author: { "@type": "Person", name: "Mai Xuân Huy" }, publisher: { "@type": "Organization", name: "Kho Biển Số Đẹp Mai Xuân Huy" },
           mainEntityOfPage: BASE + path, image: BASE + "/og-mr-xuan-huy-2.jpg" };
-        var ogImg = it ? (images.filter(function (im) { return im.path.indexOf("og/" + it.slug + "-") === 0; })[0] || {}).path : null;
-        files[path.slice(1) + "index.html"] = layout({ SITE: SITE, path: path, title: h1 + " | Biển số đẹp Ninh Bình", desc: desc, body: body, ld: [cr.ld, art], ogType: "article", ogImage: ogImg ? "/" + ogImg : undefined,
+        var ogDTxt = ogDailySvg(p, it, ten, SITE), ogImg = "og/ngay-" + p.d + "-" + hashStr(ogDTxt) + ".png";
+        images.push({ path: ogImg, svg: ogDTxt });
+        files[path.slice(1) + "index.html"] = layout({ SITE: SITE, path: path, title: h1 + " | Biển số đẹp Ninh Bình", desc: desc, body: body, ld: [cr.ld, art], ogType: "article", ogImage: "/" + ogImg,
           pagePlate: it ? { bien: it.label, loai: it.tags[0] || "Biển thường", xe: it.v === "xemay" ? "Xe máy" : "Ô tô", gia: it.st === "ban" ? 0 : it.price, st: ST[it.st] || it.st } : undefined });
         urls.push({ loc: path, lastmod: p.d, pri: "0.5" });
       });
@@ -559,5 +612,5 @@
     return { files: files, images: images, danhMuc: danhMuc, topicDirs: TOPICS.map(function (t) { return t.slug; }).concat(["bien-dep-hom-nay"]), count: { plates: items.length, topics: topicsUsed.length, urls: urls.length } };
   }
 
-  root.SEOCore = { build: build, TOPICS: TOPICS };
+  root.SEOCore = { build: build, TOPICS: TOPICS, ogDailySvg: ogDailySvg, OG_THEMES: OG_THEMES };
 })(typeof window !== "undefined" ? window : this);
