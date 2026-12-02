@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Showroom 3D biển số đẹp Ninh Bình | Mr. Mai Xuân Huy</title>
+<meta name="description" content="Tham quan showroom 3D Kho Biển Số Đẹp Mr. Mai Xuân Huy: sảnh xe trưng bày biển nổi bật và các phòng biển ngũ quý, tứ quý, tam hoa, lộc phát, thần tài, biển xe máy. Hotline/Zalo 0326.583.583.">
+<link rel="canonical" href="https://maixuanhuy.id.vn/showroom/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mr. Mai Xuân Huy">
+<meta property="og:url" content="https://maixuanhuy.id.vn/showroom/">
+<meta property="og:title" content="Showroom 3D biển số đẹp Ninh Bình – Mr. Mai Xuân Huy">
+<meta property="og:description" content="Đi dạo showroom 3D: xe trưng bày biển nổi bật và các phòng biển theo loại. Chạm vào biển để xem ý nghĩa và giá.">
+<meta property="og:image" content="https://maixuanhuy.id.vn/og-mr-xuan-huy-2.jpg">
+<meta property="og:locale" content="vi_VN">
+<meta name="theme-color" content="#0c1424">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Roboto+Condensed:wght@700&display=swap">
+<style>
+/* Showroom nhiều phòng: sảnh trưng bày xe + các phòng biển kiểu phòng tranh. Bảng điều khiển xanh than, điểm nhấn vàng đồng */
+:root {
+  --navy: #10203a; --gold: #c99a2e; --gold-soft: #f1d58b; --red: #b3141c; --paper: #f7f5f0; --ink: #0c1424;
+  --f-ui: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif; --f-plate: "Roboto Condensed", "Arial Narrow", Arial, sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { margin: 0; background: var(--ink); color: var(--paper); font-family: var(--f-ui); overflow: hidden; }
+#scene { position: fixed; inset: 0; }
+#scene canvas { display: block; touch-action: none; }
+.topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 18px max(16px, env(safe-area-inset-left, 0px));
+  background: linear-gradient(180deg, rgba(10,18,34,.82), rgba(10,18,34,0)); pointer-events: none; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.logo { width: 38px; height: 38px; border-radius: 9px; background: var(--red); display: grid; place-items: center; font-weight: 800; font-size: 13px; flex: none; }
+.brand b { display: block; font-size: 15px; letter-spacing: .4px; }
+.brand small { display: block; color: var(--gold-soft); font-size: 12.5px; }
+.draft { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold-soft); border: 1px solid rgba(241,213,139,.5); padding: 5px 9px; border-radius: 99px; white-space: nowrap; }
+
+.nav { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  display: flex; gap: 6px; padding: 6px; background: rgba(16,32,58,.9); border: 1px solid rgba(201,154,46,.35); border-radius: 14px; backdrop-filter: blur(8px);
+  max-width: calc(100vw - 32px); overflow-x: auto; scrollbar-width: none; }
+.nav button, .nav select { font: 600 13px var(--f-ui); color: var(--paper); background: transparent; border: 0; padding: 9px 12px; border-radius: 9px; cursor: pointer; white-space: nowrap; }
+.nav button:hover { background: rgba(255,255,255,.08); }
+.nav button.gold { background: var(--gold); color: var(--ink); }
+.nav button:disabled { opacity: .35; cursor: default; }
+.nav select { background: #1a3157; }
+.nav :focus-visible, .card a:focus-visible, .card button:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
+
+.hint { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  font-size: 12.5px; color: #e3e9f2; background: rgba(12,20,36,.65); padding: 6px 12px; border-radius: 99px; pointer-events: none; transition: opacity .6s; text-align: center; max-width: calc(100vw - 40px); }
+
+.card { position: fixed; z-index: 6; width: 290px; background: var(--paper); color: var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,.45);
+  pointer-events: none; opacity: 0; transform: translateY(6px); transition: opacity .15s, transform .15s; }
+.card.show { opacity: 1; transform: none; }
+.card.pinned { pointer-events: auto; }
+.card .hd { background: var(--navy); padding: 14px 16px 12px; position: relative; }
+.card .eyebrow { font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--gold-soft); }
+.plate { margin-top: 8px; background: #fff; color: #111; border: 3px solid #111; border-radius: 7px; font: 700 30px/1 var(--f-plate); text-align: center; padding: 7px 6px 6px; letter-spacing: 1px; }
+.plate.xm { font-size: 26px; line-height: 1.1; width: 150px; margin-inline: auto; }
+.card .bd { padding: 12px 16px 14px; display: grid; gap: 8px; }
+.card .tag { display: inline-block; background: #fbeed0; color: #7a5410; font-weight: 600; font-size: 12px; padding: 3px 9px; border-radius: 99px; }
+.card .mean { font-size: 13.5px; line-height: 1.45; color: #2b3445; margin: 0; }
+.card .row { display: flex; justify-content: space-between; font-size: 13px; color: #556178; }
+.card .row b { color: var(--ink); }
+.card .price { font: 800 24px var(--f-ui); color: var(--red); }
+.card .note { font-size: 12px; color: #6b5420; background: #fbf4e2; padding: 6px 9px; border-radius: 8px; }
+.card .acts { display: none; gap: 8px; }
+.card.pinned .acts { display: flex; }
+.card .acts a { flex: 1; text-align: center; text-decoration: none; font: 600 13px var(--f-ui); padding: 10px 8px; border-radius: 10px; }
+.card .acts .web { background: var(--navy); color: #fff; }
+.card .acts .zalo { background: #0068ff; color: #fff; }
+.card .x { display: none; position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #fff; font-size: 18px; cursor: pointer; }
+.card.pinned .x { display: block; }
+.card .tip { font-size: 11.5px; color: #8a93a6; text-align: center; }
+.card.pinned .tip { display: none; }
+.card.door .bd > :not(.mean):not(.tip) { display: none; }
+
+.fade { position: fixed; inset: 0; z-index: 8; background: #05080f; opacity: 0; pointer-events: none; transition: opacity .35s; }
+.fade.on { opacity: 1; }
+.loading { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: var(--ink); color: var(--gold-soft); font-size: 14px; letter-spacing: .5px; transition: opacity .5s; text-align: center; padding: 24px; }
+.bar { width: 220px; height: 4px; background: rgba(255,255,255,.12); border-radius: 4px; margin: 12px auto 0; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .2s; }
+.credit { position: fixed; z-index: 4; right: max(10px, env(safe-area-inset-right, 0px)); bottom: calc(4px + env(safe-area-inset-bottom, 0px)); font-size: 10px; color: rgba(255,255,255,.45); }
+@media (max-width: 640px) {
+  .brand small { font-size: 11.5px; }
+  .card.pinned { left: 12px !important; right: 12px; top: auto !important; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); width: auto; }
+  .credit { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .card, .hint, .loading, .fade { transition: none; } }
+</style>
+</head>
+<body>
+
+<div id="scene" aria-label="Showroom biển số 3D"></div>
+<div class="fade" id="fade"></div>
+<div class="loading" id="loading"><div>Đang mở cửa showroom…<div class="bar"><i id="barI"></i></div><div id="ldTxt" style="margin-top:8px;font-size:12px;color:#c9d3e6"></div></div></div>
+
+<header class="topbar">
+  <div class="brand"><div class="logo">BSĐ</div><div><b>KHO BIỂN SỐ ĐẸP</b><small id="roomName">Sảnh trưng bày</small></div></div>
+  <a class="draft" href="/" style="pointer-events:auto;text-decoration:none">← Trang chủ</a>
+</header>
+<nav class="nav" id="nav" aria-label="Điều hướng"></nav>
+<div class="hint" id="hint"></div>
+<div class="credit">Mẫu xe: Eric Chadwick / Darmstadt Graphics Group – CC BY 4.0</div>
+
+<div class="card" id="card" role="dialog" aria-live="polite">
+  <div class="hd"><div class="eyebrow" id="cEye"></div><div class="plate" id="cPlate"></div><button class="x" id="cX" type="button" aria-label="Đóng">×</button></div>
+  <div class="bd">
+    <div><span class="tag" id="cTag"></span></div>
+    <p class="mean" id="cMean"></p>
+    <div class="row"><span>Loại xe</span><b id="cXe"></b></div>
+    <div class="row"><span>Tổng nút</span><b id="cNut"></b></div>
+    <div class="price" id="cPrice"></div>
+    <div class="note" id="cNote" hidden>Xe gắn biển trúng đấu giá, hỗ trợ chuyển nhượng đúng quy định</div>
+    <div class="acts"><a class="web" id="cWeb" href="#" >Xem chi tiết</a><a class="zalo" href="https://zalo.me/0326583583" target="_blank" rel="noopener">Zalo 0326.583.583</a></div>
+    <div class="tip" id="cTip">Bấm vào biển để giữ thẻ này</div>
+  </div>
+</div>
+
+<script>document.write('<script src="/data.js?v=' + Math.floor(Date.now() / 6e5) + '"><\/script>');</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+const RAW = (window.PLATES || []).filter((r) => r[4] === "con" || r[4] === "trung").map((r) => [r[0], r[1], r[2], r[3], r[4], r[5]]);
+
+/* ================= Dữ liệu ================= */
+const digits = (t) => t.replace(/\D/g, "");
+function classify(tail) {
+  const d = digits(tail), n = d.length, L = (k) => d.slice(n - k), same = (s) => s.split("").every((c) => c === s[0]);
+  const inc = (s) => s.split("").every((c, i) => i === 0 || +c === +s[i - 1] + 1);
+  if (n >= 5 && same(L(5))) return ["Ngũ quý", "Năm số giống nhau liền mạch, loại biển hiếm nhất trong kho."];
+  if (same(L(4))) return ["Tứ quý", "Bốn số cuối giống nhau, chắc chắn và bền vững."];
+  if (same(L(3))) return ["Tam hoa", "Ba số cuối giống nhau, đẹp mắt, dễ nhớ."];
+  if (inc(L(4)) || (n >= 5 && inc(L(5)))) return ["Sảnh tiến", "Dãy số tăng dần, tượng trưng cho thăng tiến từng bước."];
+  if (/(68|86)$/.test(d)) return ["Lộc phát", "Đuôi 68/86 đọc là lộc phát, mong làm ăn hanh thông."];
+  if (/(39|79)$/.test(d)) return ["Thần tài", "Đuôi 39/79 gắn với thần tài, cầu tài lộc."];
+  if (/(38|78)$/.test(d)) return ["Ông địa", "Đuôi 38/78 gắn với ông địa, giữ của, bình an."];
+  if (n >= 5 && d[1] === d[3] && d[2] === d[4]) return ["Lặp kép", "Cặp số lặp lại, nhịp nhàng, dễ đọc."];
+  if (n >= 5 && d[0] === d[4] && d[1] === d[3]) return ["Gánh đối xứng", "Dãy số đối xứng hai đầu, cân bằng."];
+  return ["Số đẹp", "Dãy số dễ nhớ, hợp nhiều tuổi."];
+}
+function money(v) { if (!v) return "Liên hệ"; if (v >= 1e9) return (v / 1e9).toLocaleString("vi-VN", { maximumFractionDigits: 2 }) + " tỷ"; return Math.round(v / 1e6).toLocaleString("vi-VN") + " triệu"; }
+const PL = RAW.map(([pre, tail, v, price, st, hot]) => {
+  const s = digits(pre + tail).split("").reduce((a, c) => a + +c, 0) % 10, [tag, mean] = classify(tail);
+  return { pre, tail, v, price, st, hot: !!hot, tag, mean, nut: s === 0 ? 10 : s, slug: (pre + "-" + tail).toLowerCase().replace(/\./g, "-") };
+}).sort((a, b) => b.price - a.price);
+const HOT = PL.filter((p) => p.hot && p.v === "oto").slice(0, 6);
+const A = PL.filter((p) => p.v === "oto" && p.pre === "35A");
+const ROOMS = [
+  { id: "quy", ten: "Ngũ quý & Tứ quý", list: A.filter((p) => /quý/.test(p.tag)) },
+  { id: "tamhoa", ten: "Tam hoa", list: A.filter((p) => p.tag === "Tam hoa") },
+  { id: "loc", ten: "Lộc phát 68 · 86", list: A.filter((p) => p.tag === "Lộc phát") },
+  { id: "tai", ten: "Thần tài & Ông địa", list: A.filter((p) => p.tag === "Thần tài" || p.tag === "Ông địa") },
+  { id: "lap", ten: "Lặp kép · Gánh · Sảnh", list: A.filter((p) => ["Lặp kép", "Gánh đối xứng", "Sảnh tiến"].includes(p.tag)) },
+  { id: "khac", ten: "Số đẹp 35A khác", list: A.filter((p) => p.tag === "Số đẹp") },
+  { id: "b", ten: "Biển 35B & tỉnh khác", list: PL.filter((p) => p.v === "oto" && p.pre !== "35A") },
+  { id: "xm", ten: "Biển xe máy", list: PL.filter((p) => p.v === "xemay") }
+].filter((r) => r.list.length);
+const PER = 24;
+ROOMS.forEach((r) => { r.bays = Math.ceil(r.list.length / PER); });
+
+/* ================= Vẽ canvas ================= */
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function drawPlate(c, p, x, y, w, h) {
+  c.fillStyle = "#fff"; rr(c, x, y, w, h, h * .12); c.fill();
+  const lw = Math.max(2, h * .07); c.lineWidth = lw; c.strokeStyle = "#111"; rr(c, x + lw / 2, y + lw / 2, w - lw, h - lw, h * .1); c.stroke();
+  c.fillStyle = "#111"; c.textAlign = "center"; c.textBaseline = "middle";
+  if (p.v === "xemay") { c.font = `700 ${h * .36}px "Roboto Condensed", Arial Narrow, Arial`; c.fillText(p.pre.slice(0, 2) + "-" + p.pre.slice(2), x + w / 2, y + h * .3, w * .86); c.fillText(p.tail, x + w / 2, y + h * .72, w * .86); }
+  else { c.font = `700 ${h * .66}px "Roboto Condensed", Arial Narrow, Arial`; c.fillText(p.pre + "-" + p.tail, x + w / 2, y + h * .55, w * .9); }
+}
+const tex = (cv) => { const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t; };
+function canvas(w, h) { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; return [cv, cv.getContext("2d")]; }
+
+/* Khung biển treo tường kiểu phòng tranh */
+function frameMesh(p) {
+  const [cv, c] = canvas(760, 360);
+  c.fillStyle = "#f3eee3"; c.fillRect(0, 0, 760, 360);
+  c.strokeStyle = "#c99a2e"; c.lineWidth = 4; c.strokeRect(18, 18, 724, 324);
+  if (p.v === "xemay") drawPlate(c, p, 270, 40, 220, 165); else drawPlate(c, p, 60, 62, 640, 142);
+  c.textBaseline = "alphabetic"; c.textAlign = "left"; c.fillStyle = "#7a5410"; c.font = '600 34px "Be Vietnam Pro", Arial'; c.fillText(p.tag, 48, 300);
+  c.textAlign = "right"; c.fillStyle = "#b3141c"; c.font = '800 46px "Be Vietnam Pro", Arial'; c.fillText(money(p.price), 712, 304);
+  if (p.st === "trung") { c.textAlign = "left"; c.fillStyle = "#8a7a55"; c.font = '600 22px "Be Vietnam Pro", Arial'; c.fillText("Xe gắn biển trúng đấu giá", 48, 252); }
+  const g = new THREE.Group();
+  const W = 1.9, H = 0.9;
+  const box = new THREE.Mesh(new THREE.BoxGeometry(W + .1, H + .1, .06), MAT.frame); box.position.z = .03; g.add(box);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex(cv) })); face.position.z = .062; g.add(face);
+  const lamp = new THREE.Mesh(new THREE.BoxGeometry(.9, .04, .08), MAT.brass); lamp.position.set(0, H / 2 + .14, .12); g.add(lamp);
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.9), MAT.glow); glow.position.set(0, .15, .005); g.add(glow);
+  g.traverse((o) => { o.userData.plate = p; });
+  return g;
+}
+/* Cửa có biển tên */
+function doorMesh(label, sub, target, color) {
+  const g = new THREE.Group();
+  const leaf = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.6, .08), MAT.door); leaf.position.y = 1.3; g.add(leaf);
+  const fr = new THREE.Mesh(new THREE.BoxGeometry(1.75, 2.75, .05), MAT.brass); fr.position.set(0, 1.36, -.02); g.add(fr);
+  [-.36, .36].forEach((x) => { const pn = new THREE.Mesh(new THREE.BoxGeometry(.56, 2.2, .02), MAT.doorPanel); pn.position.set(x, 1.3, .05); g.add(pn); });
+  const knob = new THREE.Mesh(new THREE.BoxGeometry(.04, .5, .05), MAT.brass); knob.position.set(.6, 1.2, .08); g.add(knob);
+  const [cv, c] = canvas(900, 230);
+  c.fillStyle = color || "#10203a"; rr(c, 0, 0, 900, 230, 26); c.fill(); c.strokeStyle = "#c99a2e"; c.lineWidth = 6; rr(c, 8, 8, 884, 214, 20); c.stroke();
+  c.fillStyle = "#f1d58b"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = '800 70px "Be Vietnam Pro", Arial'; c.fillText(label, 450, 92, 840);
+  c.fillStyle = "#dfe6f1"; c.font = '600 40px "Be Vietnam Pro", Arial'; c.fillText(sub, 450, 172, 840);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .61), new THREE.MeshBasicMaterial({ map: tex(cv) })); sign.position.set(0, 3.12, .03); g.add(sign);
+  g.traverse((o) => { o.userData.door = { label, sub, target }; });
+  return g;
+}
+
+/* ================= Vật liệu & môi trường ================= */
+let MAT = {};
+function marbleTex(base, vein, rep) {
+  const [cv, c] = canvas(1024, 1024); c.fillStyle = base; c.fillRect(0, 0, 1024, 1024);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 26; i++) { c.strokeStyle = vein; c.globalAlpha = .05 + rnd() * .12; c.lineWidth = .6 + rnd() * 2.4; c.beginPath(); let x = rnd() * 1024, y = rnd() * 1024; c.moveTo(x, y);
+    for (let k = 0; k < 7; k++) { const nx = x + (rnd() - .3) * 260, ny = y + (rnd() - .5) * 200; c.quadraticCurveTo((x + nx) / 2 + (rnd() - .5) * 80, (y + ny) / 2 + (rnd() - .5) * 80, nx, ny); x = nx; y = ny; } c.stroke(); }
+  c.globalAlpha = 1; c.strokeStyle = "rgba(0,0,0,.10)"; c.lineWidth = 2; c.strokeRect(0, 0, 1024, 1024);
+  const t = tex(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); return t;
+}
+function woodTex() {
+  const [cv, c] = canvas(512, 512); c.fillStyle = "#5a3a22"; c.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 512; i += 2) { c.fillStyle = `rgba(${30 + (i * 7) % 40},${18 + (i * 3) % 20},8,${.08 + ((i * 13) % 10) / 100})`; c.fillRect(0, i, 512, 1 + (i % 5 === 0)); }
+  for (let x = 0; x < 512; x += 128) { c.fillStyle = "rgba(0,0,0,.35)"; c.fillRect(x, 0, 3, 512); }
+  const t = tex(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+function glowTex() {
+  const [cv, c] = canvas(256, 256); const g = c.createRadialGradient(128, 70, 4, 128, 110, 140);
+  g.addColorStop(0, "rgba(255,236,200,.55)"); g.addColorStop(.5, "rgba(255,226,180,.18)"); g.addColorStop(1, "rgba(255,226,180,0)"); c.fillStyle = g; c.fillRect(0, 0, 256, 256); return tex(cv);
+}
+function makeEnv(renderer) {
+  const s = new THREE.Scene(); const room = new THREE.Mesh(new THREE.BoxGeometry(30, 12, 30), new THREE.MeshBasicMaterial({ color: 0x6d6a66, side: THREE.BackSide })); room.position.y = 5; s.add(room);
+  const lamp = (w, h, x, y, z, ry, rx, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, 0); s.add(m); };
+  for (let i = -2; i <= 2; i++) lamp(18, 1.2, 0, 10.8, i * 5, 0, Math.PI / 2, 4.5);
+  lamp(10, 5, -14.5, 5, 0, Math.PI / 2, 0, 2.2); lamp(10, 5, 14.5, 5, 0, -Math.PI / 2, 0, 1.6); lamp(16, 4, 0, 4, -14.5, 0, 0, 1.8);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshBasicMaterial({ color: 0x2b2a29 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -0.99; s.add(floor);
+  const pm = new THREE.PMREMGenerator(renderer); const env = pm.fromScene(s, .02).texture; pm.dispose(); return env;
+}
+
+/* ================= Xe thật (mô hình 3D) ================= */
+let CAR = null;
+const PAINTS = [0xf2f2f0, 0x0d0f12, 0xa30f17, 0x1c3f7a, 0x9aa1aa, 0x0f4b3e];
+function prepareCar(gltf) {
+  const root = gltf.scene;
+  ["License Plate", "InteriorSteeringEmblem"].forEach((n) => { const o = root.getObjectByName(n); if (o) o.visible = false; });
+  root.traverse((o) => {
+    if (!o.isMesh) return; o.castShadow = true;
+    const m = o.material; if (!m) return;
+    if (m.transmission) { m.transmission = 0; m.transparent = true; m.opacity = .32; m.roughness = .05; m.metalness = .1; m.color = new THREE.Color(0x0b121c); m.depthWrite = false; }
+    if (m.map && /Khronos|3D ?Commerce/i.test(m.map.name || "")) m.map = null;
+  });
+  const box = new THREE.Box3().setFromObject(root), size = box.getSize(new THREE.Vector3());
+  const wrap = new THREE.Group(); wrap.add(root);
+  if (size.z > size.x) root.rotation.y = Math.PI / 2;
+  const b2 = new THREE.Box3().setFromObject(root), s2 = b2.getSize(new THREE.Vector3()), k = 4.6 / Math.max(s2.x, s2.z);
+  root.scale.multiplyScalar(k);
+  const b3 = new THREE.Box3().setFromObject(root), c3 = b3.getCenter(new THREE.Vector3());
+  root.position.x -= c3.x; root.position.z -= c3.z; root.position.y -= b3.min.y;
+  const hl = root.getObjectByName("BodyHeadlights"); let front = 1;
+  if (hl) { const hb = new THREE.Box3().setFromObject(hl).getCenter(new THREE.Vector3()); front = hb.x >= 0 ? 1 : -1; }
+  const fb = new THREE.Box3().setFromObject(root);
+  CAR = { wrap, front, len: fb.max.x, height: fb.max.y };
+}
+function carWithPlate(p, i) {
+  const car = CAR.wrap.clone(true);
+  car.traverse((o) => { if (o.isMesh && o.material && /^Paint 1/.test(o.material.name)) { o.material = o.material.clone(); o.material.color = new THREE.Color(PAINTS[i % PAINTS.length]).convertSRGBToLinear(); } });
+  const [cv, c] = canvas(512, 116); drawPlate(c, p, 2, 2, 508, 112);
+  const pm = new THREE.MeshBasicMaterial({ map: tex(cv) });
+  [[CAR.front, .36], [-CAR.front, .52]].forEach(([dir, y]) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(.62, .14), pm);
+    m.position.set(dir * (CAR.len + .015), y, 0); m.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2; car.add(m);
+  });
+  car.traverse((o) => { o.userData.plate = p; });
+  return car;
+}
+
+/* ================= Dựng phòng ================= */
+function lobby() {
+  const g = new THREE.Group(), W = 30, D = 30, H = 6.5, Z0 = -12;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), MAT.floorLobby); floor.rotation.x = -Math.PI / 2; floor.position.z = Z0 + D / 2; floor.receiveShadow = true; g.add(floor);
+  const wall = (w, x, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, H), MAT.wall); m.position.set(x, H / 2, z); m.rotation.y = ry; g.add(m);
+    const wn = new THREE.Mesh(new THREE.PlaneGeometry(w, 1.1), MAT.wood); wn.position.set(x, .55, z); wn.rotation.y = ry; wn.translateZ(.01); g.add(wn); };
+  wall(W, 0, Z0, 0); wall(D, -W / 2, Z0 + D / 2, Math.PI / 2); wall(D, W / 2, Z0 + D / 2, -Math.PI / 2);
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), MAT.ceil); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, H, Z0 + D / 2); g.add(ceil);
+  for (let x = -10; x <= 10; x += 5) for (let z = Z0 + 3; z < Z0 + D; z += 5) { const d = new THREE.Mesh(new THREE.CircleGeometry(.35, 24), MAT.lightDisc); d.rotation.x = Math.PI / 2; d.position.set(x, H - .01, z); g.add(d); }
+  // Tên showroom
+  const [cv, c] = canvas(2048, 256); c.fillStyle = "#10203a"; c.fillRect(0, 0, 2048, 256); c.fillStyle = "#f1d58b"; c.textAlign = "center"; c.textBaseline = "middle";
+  c.font = '800 110px "Be Vietnam Pro", Arial'; c.fillText("KHO BIỂN SỐ ĐẸP · MR. MAI XUÂN HUY", 1024, 120, 1950);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(16, 2), new THREE.MeshBasicMaterial({ map: tex(cv) })); sign.position.set(0, 5.2, Z0 + .03); g.add(sign);
+  // Cửa vào các phòng
+  const picks = [];
+  const slots = [[-10.5, Z0, 0], [-3.5, Z0, 0], [3.5, Z0, 0], [10.5, Z0, 0], [-W / 2, Z0 + 9, Math.PI / 2], [-W / 2, Z0 + 17, Math.PI / 2], [W / 2, Z0 + 9, -Math.PI / 2], [W / 2, Z0 + 17, -Math.PI / 2]];
+  ROOMS.forEach((r, i) => { const s = slots[i]; if (!s) return; const d = doorMesh(r.ten, r.list.length + " biển · bấm để vào", { room: i, bay: 0 }); d.position.set(s[0], 0, s[1]); d.rotation.y = s[2]; d.translateZ(.04); g.add(d); picks.push(d); });
+  // Xe trên bục
+  const pos = [[-8, -3], [0, -3], [8, -3], [-8, 5.5], [0, 5.5], [8, 5.5]], spins = [];
+  HOT.forEach((p, i) => {
+    const [x, z] = pos[i]; const pod = new THREE.Group(); pod.position.set(x, 0, z);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(3, 3.05, .16, 72), MAT.podium); base.position.y = .08; base.receiveShadow = true; pod.add(base);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(3.02, .025, 8, 120), MAT.ledRing); ring.rotation.x = Math.PI / 2; ring.position.y = .16; pod.add(ring);
+    const spin = new THREE.Group(); spin.position.y = .16; spin.rotation.y = .6 + i * .9;
+    if (CAR) { const car = carWithPlate(p, i); spin.add(car); picks.push(car); }
+    pod.add(spin); spins.push(spin);
+    const [tc, t] = canvas(512, 300); t.fillStyle = "#10203a"; rr(t, 0, 0, 512, 300, 22); t.fill(); t.strokeStyle = "#c99a2e"; t.lineWidth = 5; rr(t, 6, 6, 500, 288, 18); t.stroke();
+    drawPlate(t, p, 36, 34, 440, 96); t.fillStyle = "#fff"; t.textAlign = "center"; t.font = '800 40px "Be Vietnam Pro", Arial'; t.fillText(p.tag, 256, 186);
+    t.fillStyle = "#f1d58b"; t.font = '800 46px "Be Vietnam Pro", Arial'; t.fillText(money(p.price), 256, 254);
+    const stand = new THREE.Group(); const bd = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .645), new THREE.MeshBasicMaterial({ map: tex(tc), side: THREE.DoubleSide })); bd.position.y = 1.05; bd.rotation.x = -.35; stand.add(bd);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .8, 10), MAT.brass); pole.position.y = .4; stand.add(pole);
+    stand.position.set(2.2, 0, 3.4); stand.rotation.y = -.3; stand.traverse((o) => { o.userData.plate = p; }); pod.add(stand); picks.push(stand);
+    g.add(pod);
+  });
+  return { group: g, picks, spins, name: "Sảnh trưng bày xe nổi bật", views: { start: [[0, 5.2, 16.5], [0, 1, -1]], doors: [[0, 2.4, 3], [0, 2.2, Z0]] },
+    bounds: { x: W / 2 - .5, zMin: Z0 + .5, zMax: Z0 + D - .5, y: H - .3 } };
+}
+function room(ri, bay) {
+  const R = ROOMS[ri], list = R.list.slice(bay * PER, bay * PER + PER);
+  const g = new THREE.Group(), W = 12, D = 10, H = 4.3;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), MAT.floorRoom); floor.rotation.x = -Math.PI / 2; g.add(floor);
+  const rug = new THREE.Mesh(new THREE.PlaneGeometry(5, 3.4), MAT.rug); rug.rotation.x = -Math.PI / 2; rug.position.y = .005; g.add(rug);
+  const wall = (w, x, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, H), MAT.wallRoom); m.position.set(x, H / 2, z); m.rotation.y = ry; g.add(m);
+    const wn = new THREE.Mesh(new THREE.PlaneGeometry(w, .9), MAT.wood); wn.position.set(x, .45, z); wn.rotation.y = ry; wn.translateZ(.01); g.add(wn);
+    const cr = new THREE.Mesh(new THREE.BoxGeometry(w, .05, .06), MAT.brass); cr.position.set(x, .92, z); cr.rotation.y = ry; cr.translateZ(.03); g.add(cr); };
+  wall(W, 0, -D / 2, 0); wall(W, 0, D / 2, Math.PI); wall(D, -W / 2, 0, Math.PI / 2); wall(D, W / 2, 0, -Math.PI / 2);
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), MAT.ceil); ceil.rotation.x = Math.PI / 2; ceil.position.y = H; g.add(ceil);
+  for (let x = -4; x <= 4; x += 4) for (let z = -3; z <= 3; z += 3) { const d = new THREE.Mesh(new THREE.CircleGeometry(.22, 20), MAT.lightDisc); d.rotation.x = Math.PI / 2; d.position.set(x, H - .01, z); g.add(d); }
+  const picks = [];
+  // Vị trí 24 khung: tường giữa 8 (chừa cửa), hai tường bên mỗi bên 8
+  const slots = [];
+  [2.75, 1.6].forEach((y) => { [-4.4, -2.2, 2.2, 4.4].forEach((x) => slots.push([x, y, -D / 2, 0])); });
+  [2.75, 1.6].forEach((y) => { [-3.3, -1.1, 1.1, 3.3].forEach((z) => slots.push([-W / 2, y, z, Math.PI / 2])); });
+  [2.75, 1.6].forEach((y) => { [3.3, 1.1, -1.1, -3.3].forEach((z) => slots.push([W / 2, y, z, -Math.PI / 2])); });
+  const order = [8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 16, 17, 18, 19, 20, 21, 22, 23];
+  list.forEach((p, i) => { const s = slots[order[i]]; const f = frameMesh(p); f.position.set(s[0], s[1], s[2]); f.rotation.y = s[3]; f.translateZ(.02); g.add(f); picks.push(f); });
+  // Cửa: tường giữa sang gian/phòng tiếp, tường sau về sảnh
+  const nextT = bay + 1 < R.bays ? { room: ri, bay: bay + 1 } : (ri + 1 < ROOMS.length ? { room: ri + 1, bay: 0 } : { lobby: true });
+  const nextL = nextT.lobby ? "Về sảnh" : nextT.room === ri ? "Gian tiếp " + (bay + 2) + "/" + R.bays : ROOMS[nextT.room].ten;
+  const d1 = doorMesh(nextL, nextT.lobby ? "Sảnh trưng bày xe" : "Bấm để sang phòng →", nextT); d1.position.set(0, 0, -D / 2 + .04); g.add(d1); picks.push(d1);
+  const d2 = doorMesh("Về sảnh", "Sảnh trưng bày xe nổi bật", { lobby: true }, "#5a1218"); d2.position.set(0, 0, D / 2 - .04); d2.rotation.y = Math.PI; g.add(d2); picks.push(d2);
+  // Tên phòng trên tường giữa
+  const [cv, c] = canvas(1400, 150); c.fillStyle = "#10203a"; c.fillRect(0, 0, 1400, 150); c.fillStyle = "#f1d58b"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = '800 72px "Be Vietnam Pro", Arial';
+  c.fillText("PHÒNG " + R.ten.toUpperCase() + (R.bays > 1 ? " · GIAN " + (bay + 1) + "/" + R.bays : ""), 700, 78, 1340);
+  const sg = new THREE.Mesh(new THREE.PlaneGeometry(7, .75), new THREE.MeshBasicMaterial({ map: tex(cv) })); sg.position.set(0, 3.85, -D / 2 + .03); g.add(sg);
+  return { group: g, picks, spins: [], name: "Phòng " + R.ten + (R.bays > 1 ? " · gian " + (bay + 1) + "/" + R.bays : ""), ri, bay,
+    views: { start: [[0, 1.7, 4.3], [0, 1.9, -1]], mid: [[0, 2.1, 1], [0, 2.1, -D / 2]], left: [[1, 2.1, 0], [-W / 2, 2.1, 0]], right: [[-1, 2.1, 0], [W / 2, 2.1, 0]] },
+    bounds: { x: W / 2 - .4, zMin: -D / 2 + .4, zMax: D / 2 - .4, y: H - .2 } };
+}
+
+/* ================= Ứng dụng ================= */
+async function start() {
+  const ld = document.getElementById("loading"), bar = document.getElementById("barI"), ldTxt = document.getElementById("ldTxt");
+  try { await Promise.race([Promise.all([document.fonts.load('700 40px "Roboto Condensed"'), document.fonts.load('800 40px "Be Vietnam Pro"'), document.fonts.load('600 30px "Be Vietnam Pro"')]), new Promise((r) => setTimeout(r, 2500))]); } catch (e) {}
+  const host = document.getElementById("scene");
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  const MOBI = matchMedia("(pointer: coarse)").matches || innerWidth < 700;
+  renderer.setPixelRatio(Math.min(MOBI ? 1.5 : 2, devicePixelRatio || 1)); renderer.setSize(innerWidth, innerHeight);
+  renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .85;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.physicallyCorrectLights = true;
+  host.appendChild(renderer.domElement);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0c1424);
+  scene.environment = makeEnv(renderer);
+  const wood = woodTex(); wood.repeat.set(6, 1);
+  MAT = {
+    frame: new THREE.MeshStandardMaterial({ color: 0x111111, roughness: .35, metalness: .2 }),
+    brass: new THREE.MeshStandardMaterial({ color: 0xc99a2e, roughness: .3, metalness: .9 }),
+    glow: new THREE.MeshBasicMaterial({ map: glowTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
+    door: new THREE.MeshStandardMaterial({ color: 0x3b2516, roughness: .45, metalness: .05 }),
+    doorPanel: new THREE.MeshStandardMaterial({ color: 0x4a2e1b, roughness: .4 }),
+    wall: new THREE.MeshStandardMaterial({ color: 0xe6e2da, roughness: .92, envMapIntensity: .45 }),
+    wallRoom: new THREE.MeshStandardMaterial({ color: 0x1d2a3f, roughness: .9, envMapIntensity: .3 }),
+    wood: new THREE.MeshStandardMaterial({ map: wood, roughness: .55 }),
+    ceil: new THREE.MeshStandardMaterial({ color: 0xf2f0eb, roughness: 1, envMapIntensity: .5 }),
+    lightDisc: new THREE.MeshBasicMaterial({ color: 0xfff6e6 }),
+    floorLobby: new THREE.MeshStandardMaterial({ map: marbleTex("#d9d6d0", "#6f6a63", [5, 5]), roughness: .14, metalness: .05, envMapIntensity: .55 }),
+    floorRoom: new THREE.MeshStandardMaterial({ map: marbleTex("#2a2622", "#c8b27a", [2, 2]), roughness: .18, metalness: .05, envMapIntensity: .35 }),
+    rug: new THREE.MeshStandardMaterial({ color: 0x5a1218, roughness: 1, envMapIntensity: .3 }),
+    podium: new THREE.MeshStandardMaterial({ color: 0x1a1d22, roughness: .2, metalness: .6 }),
+    ledRing: new THREE.MeshBasicMaterial({ color: 0xf1d58b })
+  };
+  // Ánh sáng
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x3a3836, .35));
+  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(6, 14, 8); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+  Object.assign(key.shadow.camera, { left: -16, right: 16, top: 14, bottom: -14, near: 1, far: 40 }); key.shadow.bias = -.0003; key.shadow.radius = 4; scene.add(key);
+
+  // Tải xe
+  ldTxt.textContent = "Đang tải mẫu xe 3D (khoảng 12 MB, lần đầu hơi lâu)…";
+  try {
+    const gltf = await new Promise((res, rej) => new THREE.GLTFLoader().load("/showroom/car.glb", res, (e) => { if (e.total) bar.style.width = Math.round(e.loaded / e.total * 100) + "%"; }, rej));
+    prepareCar(gltf);
+  } catch (e) { ldTxt.textContent = "Không tải được mẫu xe, showroom sẽ hiện không có xe."; console.warn(e); }
+
+  const camera = new THREE.PerspectiveCamera(innerWidth < 640 ? 70 : 58, innerWidth / innerHeight, .05, 120);
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.dampingFactor = .08; controls.maxPolarAngle = 1.62; controls.screenSpacePanning = true;
+
+  let cur = null; const cache = {};
+  const $ = (id) => document.getElementById(id), nav = $("nav"), fade = $("fade");
+  function build(key) { if (!cache[key]) cache[key] = key === "lobby" ? lobby() : room(+key.split(":")[0], +key.split(":")[1]); return cache[key]; }
+  function setView(v, instant) {
+    const [p, t] = cur.views[v];
+    if (instant || matchMedia("(prefers-reduced-motion: reduce)").matches) { camera.position.set(...p); controls.target.set(...t); controls.update(); return; }
+    tween = { t0: performance.now(), d: 1100, p0: camera.position.clone(), q0: controls.target.clone(), p1: new THREE.Vector3(...p), q1: new THREE.Vector3(...t) };
+  }
+  let tween = null;
+  async function enter(key) {
+    unpin(); fade.classList.add("on"); await new Promise((r) => setTimeout(r, 360));
+    if (cur) scene.remove(cur.group);
+    cur = build(key); scene.add(cur.group);
+    key === "lobby" ? (controls.minDistance = 2, controls.maxDistance = 26) : (controls.minDistance = .4, controls.maxDistance = 7);
+    keyLight(key === "lobby");
+    setView("start", true); $("roomName").textContent = cur.name; navFor(key);
+    fade.classList.remove("on");
+  }
+  function keyLight(on) { key.castShadow = on && !MOBI; key.intensity = on ? 1.8 : .25; }
+  function navFor(k) {
+    nav.innerHTML = "";
+    const btn = (txt, fn, cls) => { const b = document.createElement("button"); b.type = "button"; b.textContent = txt; if (cls) b.className = cls; b.onclick = fn; nav.appendChild(b); return b; };
+    if (k === "lobby") {
+      btn("Toàn cảnh sảnh", () => setView("start"), "gold"); btn("Nhìn các cửa phòng", () => setView("doors"));
+      const sel = document.createElement("select"); sel.id = "roomSel"; sel.setAttribute("aria-label", "Đi tới phòng");
+      sel.innerHTML = '<option value="">Đi tới phòng…</option>' + ROOMS.map((r, i) => `<option value="${i}">${r.ten} (${r.list.length})</option>`).join("");
+      sel.onchange = () => { if (sel.value !== "") enter(sel.value + ":0"); }; nav.appendChild(sel);
+      $("hint").textContent = innerWidth < 640 ? "Chạm vào xe hoặc cửa phòng · Kéo để xoay" : "Di chuột vào xe để xem biển · Bấm vào cửa có tên để sang phòng · Kéo để xoay";
+    } else {
+      btn("← Về sảnh", () => enter("lobby"));
+      btn("Tường trái", () => setView("left")); btn("Tường giữa", () => setView("mid"), "gold"); btn("Tường phải", () => setView("right"));
+      const R = ROOMS[cur.ri];
+      if (R.bays > 1) { btn("‹ Gian trước", () => enter(cur.ri + ":" + (cur.bay - 1))).disabled = cur.bay === 0; btn("Gian sau ›", () => enter(cur.ri + ":" + (cur.bay + 1))).disabled = cur.bay >= R.bays - 1; }
+      $("hint").textContent = innerWidth < 640 ? "Chạm vào biển để xem · Chạm vào cửa để sang phòng" : "Di chuột vào biển để xem · Bấm vào cửa để sang phòng khác";
+    }
+    $("hint").style.opacity = 1; clearTimeout(navFor.h); navFor.h = setTimeout(() => { $("hint").style.opacity = 0; }, 8000);
+  }
+
+  // Thẻ thông tin
+  const card = $("card"); let pinned = null;
+  function fillPlate(p) {
+    card.classList.remove("door");
+    $("cEye").textContent = p.hot ? "Biển nổi bật · trưng bày trên xe" : (p.v === "xemay" ? "Biển xe máy" : "Biển ô tô") + " · Ninh Bình";
+    const pl = $("cPlate"); pl.className = "plate" + (p.v === "xemay" ? " xm" : ""); pl.hidden = false;
+    pl.innerHTML = p.v === "xemay" ? p.pre.slice(0, 2) + "-" + p.pre.slice(2) + "<br>" + p.tail : p.pre + "-" + p.tail;
+    $("cTag").textContent = p.tag; $("cMean").textContent = p.mean; $("cXe").textContent = p.v === "xemay" ? "Xe máy" : "Ô tô";
+    $("cNut").textContent = p.nut + " nút"; $("cPrice").textContent = money(p.price); $("cNote").hidden = p.st !== "trung";
+    $("cWeb").href = "/bien/" + p.slug + "/"; $("cTip").textContent = "Bấm vào biển để giữ thẻ này";
+  }
+  function fillDoor(d) { card.classList.add("door"); $("cEye").textContent = "Cửa phòng"; $("cPlate").hidden = true; $("cMean").textContent = d.label + " · " + d.sub; $("cTip").textContent = "Bấm để vào"; }
+  function place(x, y) { const w = card.offsetWidth, h = card.offsetHeight, m = 14; let L = x + 18, T = y + 18;
+    if (L + w > innerWidth - m) L = x - w - 18; if (T + h > innerHeight - 80) T = innerHeight - 80 - h; if (T < 60) T = 60; if (L < m) L = m; card.style.left = L + "px"; card.style.top = T + "px"; }
+  function unpin() { pinned = null; card.classList.remove("pinned", "show"); }
+  $("cX").addEventListener("click", unpin); addEventListener("keydown", (e) => { if (e.key === "Escape") unpin(); });
+
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  function pick(x, y) { ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+    const h = ray.intersectObjects(cur.picks, true).find((k) => k.object.visible); if (!h) return null; const u = h.object.userData; return u.door ? { door: u.door } : u.plate ? { p: u.plate } : null; }
+  let down = null, last = null, raf = false;
+  const el = renderer.domElement;
+  el.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY }; });
+  el.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse" || pinned) return; last = e;
+    if (!raf) { raf = true; requestAnimationFrame(() => { raf = false; const r = pick(last.clientX, last.clientY); el.style.cursor = r ? "pointer" : "grab";
+      if (r && r.p) { fillPlate(r.p); card.classList.add("show"); place(last.clientX, last.clientY); }
+      else if (r && r.door) { fillDoor(r.door); card.classList.add("show"); place(last.clientX, last.clientY); }
+      else card.classList.remove("show"); }); } });
+  el.addEventListener("pointerleave", () => { if (!pinned) card.classList.remove("show"); });
+  el.addEventListener("pointerup", (e) => { if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return; const r = pick(e.clientX, e.clientY);
+    if (!r) { unpin(); return; }
+    if (r.door) { const t = r.door.target; enter(t.lobby ? "lobby" : t.room + ":" + t.bay); return; }
+    pinned = r.p; fillPlate(r.p); card.classList.add("show", "pinned"); place(e.clientX, e.clientY); });
+
+  addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+  const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function loop(now) {
+    if (tween) { const k = Math.min(1, (now - tween.t0) / tween.d), e = ease(k); camera.position.lerpVectors(tween.p0, tween.p1, e); controls.target.lerpVectors(tween.q0, tween.q1, e); if (k >= 1) tween = null; }
+    if (!reduce && cur) cur.spins.forEach((s) => { if (!(pinned && s.children[0] && s.children[0].userData.plate === pinned)) s.rotation.y += .003; });
+    controls.update();
+    if (cur) { const b = cur.bounds; camera.position.x = Math.max(-b.x, Math.min(b.x, camera.position.x)); camera.position.z = Math.max(b.zMin, Math.min(b.zMax, camera.position.z)); camera.position.y = Math.max(.5, Math.min(b.y, camera.position.y)); }
+    renderer.render(scene, camera); requestAnimationFrame(loop);
+  }
+  await enter("lobby"); requestAnimationFrame(loop);
+  ld.style.opacity = 0; setTimeout(() => ld.remove(), 600);
+}
+if (window.THREE && THREE.OrbitControls && THREE.GLTFLoader) start().catch((e) => { document.getElementById("ldTxt").textContent = "Không dựng được showroom: " + e.message; console.error(e); });
+else document.getElementById("ldTxt").textContent = "Không tải được bộ dựng 3D. Anh tải lại trang giúp em.";
+</script>
+<script src="/analytics.js?v=20261201"></script>
+<noscript><p style="padding:20px">Trang showroom 3D cần bật JavaScript. Xem kho biển tại <a href="/">trang chủ</a>.</p></noscript>
+</body>
+</html>

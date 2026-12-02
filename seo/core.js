@@ -407,7 +407,7 @@
       return it;
     }).filter(function (it) { if (!/^\d{2}[A-Z]{1,2}\d?$/.test(it.pre) || seen[it.slug]) return false; seen[it.slug] = 1; return true; });
 
-    var files = {}, images = [], urls = [{ loc: "/", lastmod: today, pri: "1.0" }];
+    var files = {}, images = [], urls = [{ loc: "/", lastmod: today, pri: "1.0" }, { loc: "/showroom/", lastmod: today, pri: "0.6" }];
     var topicsUsed = [];
 
     // Trang chủ đề
